@@ -1,0 +1,1 @@
+"""API routers for Eon Accessories e-commerce platform"""

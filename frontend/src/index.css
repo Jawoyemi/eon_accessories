@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-white dark:bg-[#0a0a0a] text-gray-900 dark:text-gray-100 font-poppins;
+    transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Ensure html element also transitions smoothly */
+  html {
+    transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer components {
+  /* Button Styles */
+  .btn-wine {
+    @apply bg-wine-700 text-white px-6 py-3 rounded-lg font-medium hover:bg-wine-800 transition-all duration-300 shadow-wine hover:shadow-wine-lg transform hover:-translate-y-0.5 dark:bg-wine-600 dark:hover:bg-wine-700;
+  }
+
+  .btn-wine-outline {
+    @apply border-2 border-wine-700 text-wine-700 px-6 py-3 rounded-lg font-medium hover:bg-wine-700 hover:text-white transition-all duration-300;
+  }
+
+  .btn-white {
+    @apply bg-white text-wine-700 px-6 py-3 rounded-lg font-medium border border-wine-200 hover:shadow-wine transition-all duration-300 dark:bg-gray-800 dark:text-wine-400 dark:border-wine-700 dark:hover:bg-gray-700;
+  }
+
+  /* Card Styles */
+  .card-wine {
+    @apply bg-white border border-wine-100 rounded-lg shadow-wine hover:shadow-wine-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700;
+  }
+
+  .card-wine-gradient {
+    @apply bg-gradient-to-br from-wine-700 to-wine-900 text-white rounded-lg;
+  }
+
+  /* Input Styles */
+  .input-wine {
+    @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-wine-500 focus:border-wine-500 transition-colors duration-200 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400;
+  }
+
+  .input-wine:focus {
+    @apply outline-none;
+  }
+
+  /* Link Styles */
+  .link-wine {
+    @apply text-wine-700 hover:text-wine-800 transition-colors duration-200 dark:text-wine-400 dark:hover:text-wine-300;
+  }
+
+  /* Header Styles */
+  .heading-wine {
+    @apply font-playfair text-wine-700 dark:text-wine-400;
+  }
+
+  .text-gradient-wine {
+    @apply bg-gradient-to-r from-wine-700 to-wine-900 bg-clip-text text-transparent;
+  }
+
+  /* Loading Animation */
+  .loading-spinner {
+    @apply inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin;
+  }
+}
+
+/* Scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  /* gray-100 */
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1f2937;
+  /* gray-800 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c2854d;
+  /* wine-500 */
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #a36b3b;
+  /* wine-700 */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #855228;
+  /* wine-800 */
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #c2854d;
+  /* wine-600 */
+}
+
+@keyframes bounce-subtle {
+  0%,
+  100% {
+    transform: translateY(-5%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 3s infinite;
+}
