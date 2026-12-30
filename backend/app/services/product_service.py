@@ -4,6 +4,8 @@ from fastapi import HTTPException
 from typing import List, Optional
 from app.models.product import Product
 from app.models.product_variant import ProductVariant
+from app.models.order import OrderItem
+from app.models.cart import CartItem
 from app.models.review import Review
 import math
 
@@ -140,26 +142,57 @@ class ProductService:
         product = db.query(Product).filter(Product.id == product_id).first()
         if not product:
             raise HTTPException(status_code=404, detail="Product not found")
-        
-        # Delete existing variants
-        db.query(ProductVariant).filter(ProductVariant.product_id == product_id).delete()
-        
-        # Create new variants
+
+        existing_variants = (
+            db.query(ProductVariant)
+            .filter(ProductVariant.product_id == product_id)
+            .order_by(ProductVariant.id.asc())
+            .all()
+        )
+        existing_by_size = {}
+        stale_variants = []
+        for variant in existing_variants:
+            if variant.size in existing_by_size:
+                stale_variants.append(variant)
+            else:
+                existing_by_size[variant.size] = variant
+
+        # Upsert incoming variants in place so existing IDs referenced by orders/carts stay intact
         variants = []
+        kept_ids = set()
         for size, stock, price in zip(sizes, stock_quantities, prices):
-            variant = ProductVariant(
-                product_id=product_id,
-                size=size,
-                stock_quantity=stock,
-                price=price
-            )
-            db.add(variant)
+            variant = existing_by_size.get(size)
+            if variant:
+                variant.stock_quantity = stock
+                variant.price = price
+            else:
+                variant = ProductVariant(
+                    product_id=product_id,
+                    size=size,
+                    stock_quantity=stock,
+                    price=price,
+                )
+                db.add(variant)
             variants.append(variant)
-        
+            if variant.id is not None:
+                kept_ids.add(variant.id)
+
+        stale_variants.extend(
+            variant for variant in existing_by_size.values() if variant.id not in kept_ids
+        )
+        for variant in stale_variants:
+            in_orders = db.query(OrderItem.id).filter(OrderItem.variant_id == variant.id).first() is not None
+            in_carts = db.query(CartItem.id).filter(CartItem.variant_id == variant.id).first() is not None
+            if in_orders or in_carts:
+                # Preserve referenced rows to keep historical orders and active carts valid
+                variant.stock_quantity = 0
+            else:
+                db.delete(variant)
+
         db.commit()
         for variant in variants:
             db.refresh(variant)
-        
+
         return variants
 
     def update_variant(self, db: Session, variant_id: int, stock_quantity: Optional[int] = None, price: Optional[float] = None):
