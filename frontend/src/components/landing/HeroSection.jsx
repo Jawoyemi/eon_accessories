@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { backendAssetUrl } from '../../services/api';
 
 const HeroSection = () => {
     const sectionRef = useRef(null);
@@ -84,7 +83,7 @@ const HeroSection = () => {
                     className="absolute inset-0"
                 >
                     <img
-                        src={backendAssetUrl('/static/edit.jpg')}
+                        src="/images/hero-edit.webp"
                         alt="High Fashion Silk"
                         className="w-full h-full object-cover"
                     />
