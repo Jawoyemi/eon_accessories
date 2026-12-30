@@ -8,14 +8,6 @@ databases:
     ipAllowList: []
 
 services:
-  - type: keyvalue
-    name: eon-accessories-cache
-    region: frankfurt
-    plan: free
-    ipAllowList: []
-    maxmemoryPolicy: allkeys-lru
-    persistenceMode: off
-
   - type: web
     name: eon-api
     runtime: docker
@@ -34,10 +26,7 @@ services:
           name: eon-accessories-db
           property: connectionString
       - key: REDIS_URL
-        fromService:
-          name: eon-accessories-cache
-          type: keyvalue
-          property: connectionString
+        sync: false
       - key: PAYMENT_SERVICE_URL
         fromService:
           name: eon-payment

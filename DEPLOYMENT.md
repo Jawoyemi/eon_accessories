@@ -2,8 +2,9 @@
 
 The repository contains the React frontend, FastAPI backend, and Go payment
 service. Deploy the frontend as a Vercel project and use the root `render.yaml`
-to create the two backend services and their data stores on Render. The free
-setup is for development and staging; it is not reliable for a live store.
+to create the two backend services and Postgres on Render. Redis is hosted by
+Upstash and connected with its TLS Redis URL. The free setup is for development
+and staging; it is not reliable for a live store.
 
 ## Render setup
 
@@ -14,6 +15,7 @@ setup is for development and staging; it is not reliable for a live store.
    - `FRONTEND_URL`: the exact Vercel HTTPS origin, without a trailing slash.
    - `MAIL_PASSWORD`: the Resend API key (`re_...`).
    - `MAIL_FROM`: a sender address on your verified Resend domain.
+   - `REDIS_URL`: the Upstash **TCP** Redis URL beginning with `rediss://`.
 3. Wait for `eon-api` and `eon-payment` to finish deploying. Copy the public
    URL shown for `eon-api`; Vercel needs it as `VITE_BACKEND_URL`.
 
@@ -44,8 +46,9 @@ domain to Vercel, set Render's `FRONTEND_URL` to that exact HTTPS origin.
   a paid persistent disk before accepting real catalog uploads.
 - Free Render Postgres is limited to 1 GB, has no backups, and expires 30 days
   after creation. Upgrade or migrate it before that deadline to preserve data.
-- Free Render Key Value is in-memory only; Redis contents can disappear on
-  restart. It is suitable only for disposable cache/session data.
+- Upstash's free Redis plan includes 250 MB and 500,000 commands per month.
+  Watch usage in the Upstash dashboard; use its TCP `rediss://` URL because
+  this backend uses `redis-py`, not Upstash's REST API.
 - Render blocks outbound SMTP ports 25, 465, and 587 on free services. The
   Blueprint sets `MAIL_TRANSPORT=resend_api`, which sends email over HTTPS using
   the Resend API key in `MAIL_PASSWORD`.
@@ -54,8 +57,8 @@ domain to Vercel, set Render's `FRONTEND_URL` to that exact HTTPS origin.
 These limits mean this setup is for staging only. Do not use it for live orders
 or customer data that you cannot afford to lose. Before launch, move the API
 and payment service to always-on paid compute, move Postgres to a paid plan with
-backups, and give uploads durable storage. Redis can remain free only if losing
-its contents is harmless to your application.
+backups, and give uploads durable storage. Before launch, review the Upstash
+plan's availability and command limits against expected traffic.
 
 ## Paystack webhook
 
