@@ -15,7 +15,15 @@ const Profile = () => {
     dispatch(fetchOrders());
   }, [dispatch]);
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <AccountLayout>
+        <div className="flex min-h-[40vh] items-center justify-center text-gray-500 dark:text-gray-400">
+          Loading your profile...
+        </div>
+      </AccountLayout>
+    );
+  }
 
   const stats = [
     { label: 'Total Orders', value: orders.length, icon: Package, color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' },
