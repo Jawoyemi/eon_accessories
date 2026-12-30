@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Mail, Lock, ArrowRight, CheckCircle, KeyRound } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
+import { API_BASE } from '../services/api'
 
 const ForgotPassword = () => {
     const [step, setStep] = useState(1) // 1: Email, 2: Code, 3: New Password
@@ -23,7 +24,7 @@ const ForgotPassword = () => {
     const onSubmitEmail = async (data) => {
         setIsLoading(true)
         try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/forgot-password`, {
+            const response = await fetch(`${API_BASE}/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: data.email })
@@ -46,7 +47,7 @@ const ForgotPassword = () => {
     const onSubmitCode = async (data) => {
         setIsLoading(true)
         try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/verify-code`, {
+            const response = await fetch(`${API_BASE}/auth/verify-code`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, code: data.code })
@@ -70,7 +71,7 @@ const ForgotPassword = () => {
     const onSubmitPassword = async (data) => {
         setIsLoading(true)
         try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/reset-password`, {
+            const response = await fetch(`${API_BASE}/auth/reset-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, code, new_password: data.password })

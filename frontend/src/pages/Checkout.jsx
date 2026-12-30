@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { PaystackButton } from 'react-paystack'
-import { ordersAPI, paymentsAPI } from '../services/api'
+import { ordersAPI, paymentsAPI, backendAssetUrl } from '../services/api'
 import { CreditCard, CheckCircle2, MapPin, Camera, Package, ShieldCheck } from 'lucide-react'
 import { motion } from 'framer-motion'
 
@@ -387,7 +387,7 @@ const Checkout = () => {
                 <div key={idx} className="flex gap-3 items-center">
                   <div className="w-12 h-12 bg-gray-50 dark:bg-gray-900 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden border border-gray-100 dark:border-gray-700">
                     {item.product.image_url ? (
-                      <img src={item.product.image_url} alt="" className="w-full h-full object-cover" />
+                      <img src={backendAssetUrl(item.product.image_url)} alt="" className="w-full h-full object-cover" />
                     ) : '📦'}
                   </div>
                   <div className="flex-1 min-w-0">

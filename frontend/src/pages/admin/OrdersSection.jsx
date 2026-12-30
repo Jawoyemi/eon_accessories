@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { adminAPI } from "../../services/api";
 import { MoreHorizontal, Filter, ChevronDown, Search, Package, User as UserIcon } from 'lucide-react';
+import { backendAssetUrl } from '../../services/api';
 
 const OrdersSection = ({ limit, onSelectOrder, selectedOrderId, refreshTrigger, title, headerAction }) => {
   const [orders, setOrders] = useState([]);
@@ -210,7 +211,7 @@ const OrdersSection = ({ limit, onSelectOrder, selectedOrderId, refreshTrigger, 
                       {order.order_items?.slice(0, 3).map((item, idx) => (
                         <div key={idx} className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-gray-800 overflow-hidden bg-gray-100 dark:bg-gray-700">
                           {item.product?.image_url ? (
-                            <img src={item.product.image_url} alt={item.product.name} className="h-full w-full object-cover" />
+                            <img src={backendAssetUrl(item.product.image_url)} alt={item.product.name} className="h-full w-full object-cover" />
                           ) : (
                             <div className="h-full w-full flex items-center justify-center bg-gray-100 dark:bg-gray-700">
                               <Package size={14} className="text-gray-400" />

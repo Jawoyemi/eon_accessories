@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import { API_BASE } from '../../services/api';
 
 const ReviewCarousel = () => {
     const [reviews, setReviews] = useState([]);
@@ -9,7 +10,7 @@ const ReviewCarousel = () => {
     const [direction, setDirection] = useState(0);
 
     useEffect(() => {
-        axios.get('/api/reviews/') // Fixed path if needed
+        axios.get(`${API_BASE}/reviews/`)
             .then(res => setReviews(res.data))
             .catch(() => setReviews([]));
     }, []);

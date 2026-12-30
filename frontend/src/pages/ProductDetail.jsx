@@ -11,6 +11,7 @@ import ProductReviewSection from '../components/shop/ProductReviewSection'
 import StarRating from '../components/ui/StarRating'
 import { motion } from 'framer-motion'
 import { ProductCardSkeleton } from '../components/ui/Skeleton'
+import { backendAssetUrl } from '../services/api'
 
 import { useCartAnimation } from '../context/CartAnimationContext'
 
@@ -119,13 +120,13 @@ function ProductDetail() {
           <meta name="description" content={product.description?.substring(0, 160) || `Buy ${product.name} at Eon Accessories.`} />
           <meta property="og:title" content={`${product.name} | Eon Accessories`} />
           <meta property="og:description" content={product.description?.substring(0, 160) || `Indulge in the luxury of ${product.name}.`} />
-          <meta property="og:image" content={`${window.location.origin}${product.image_url}`} />
+          <meta property="og:image" content={backendAssetUrl(product.image_url)} />
           <meta property="og:type" content="product" />
           <meta property="product:price:amount" content={selectedVariant?.price || product.price} />
           <meta property="product:price:currency" content="NGN" />
           <meta name="twitter:title" content={`${product.name} | Eon Accessories`} />
           <meta name="twitter:description" content={product.description?.substring(0, 160)} />
-          <meta name="twitter:image" content={`${window.location.origin}${product.image_url}`} />
+          <meta name="twitter:image" content={backendAssetUrl(product.image_url)} />
         </Helmet>
       )}
       <div className="flex flex-col md:flex-row gap-12 mb-24">
@@ -137,7 +138,7 @@ function ProductDetail() {
             className="w-full relative group"
           >
             <img
-              src={product.image_url}
+              src={backendAssetUrl(product.image_url)}
               alt={product.image_alt || product.name}
               className="rounded-3xl shadow-wine-lg w-full aspect-square object-cover bg-white dark:bg-gray-800 transition-transform duration-500 group-hover:scale-[1.02]"
             />

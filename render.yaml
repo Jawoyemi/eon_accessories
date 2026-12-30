@@ -1,0 +1,108 @@
+databases:
+  - name: eon-accessories-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "16"
+    databaseName: eon_accessories_db
+    user: eon_accessories
+    ipAllowList: []
+
+services:
+  - type: keyvalue
+    name: eon-accessories-cache
+    region: frankfurt
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+    persistenceMode: off
+
+  - type: web
+    name: eon-api
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.prod
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eon-accessories-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: eon-accessories-cache
+          type: keyvalue
+          property: connectionString
+      - key: PAYMENT_SERVICE_URL
+        fromService:
+          name: eon-payment
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: SECRET_KEY
+        generateValue: true
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      - key: PAYMENT_API_KEY
+        generateValue: true
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: MAIL_USERNAME
+        value: resend
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_TRANSPORT
+        value: resend_api
+      - key: MAIL_FROM
+        sync: false
+      - key: USE_CREDENTIALS
+        value: "true"
+      - key: VALIDATE_CERTS
+        value: "true"
+
+  - type: web
+    name: eon-payment
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./payment-service/Dockerfile
+    dockerContext: ./payment-service
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DB_URL
+        fromDatabase:
+          name: eon-accessories-db
+          property: connectionString
+      - key: FASTAPI_URL
+        fromService:
+          name: eon-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: FRONTEND_URL
+        fromService:
+          name: eon-api
+          type: web
+          envVarKey: FRONTEND_URL
+      - key: PAYSTACK_SECRET_KEY
+        fromService:
+          name: eon-api
+          type: web
+          envVarKey: PAYSTACK_SECRET_KEY
+      - key: INTERNAL_API_KEY
+        fromService:
+          name: eon-api
+          type: web
+          envVarKey: INTERNAL_API_KEY
+      - key: PAYMENT_API_KEY
+        fromService:
+          name: eon-api
+          type: web
+          envVarKey: PAYMENT_API_KEY

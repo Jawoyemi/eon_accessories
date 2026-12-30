@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     MAIL_USERNAME: str
     MAIL_PASSWORD: str
     MAIL_FROM: str
+    MAIL_TRANSPORT: str = "smtp"
     MAIL_PORT: int = 465
     MAIL_SERVER: str = "smtp.gmail.com"
     MAIL_STARTTLS: bool = False
@@ -26,6 +27,8 @@ class Settings(BaseSettings):
 
     # Frontend Settings
     FRONTEND_URL: str = "http://localhost:5173"
+    APP_ENV: str = "development"
+    CORS_ALLOWED_ORIGINS: str = ""
 
     # Paystack Settings - REQUIRED
     PAYSTACK_SECRET_KEY: str
@@ -35,7 +38,7 @@ class Settings(BaseSettings):
 
     # Payment Service Proxy
     PAYMENT_SERVICE_URL: str = "http://localhost:8080"
-    PAYMENT_API_KEY: str = ""
+    PAYMENT_API_KEY: str
 
     # File Upload Settings (in bytes)
     PRODUCT_IMAGE_MAX_SIZE: int = 2 * 1024 * 1024  # 2MB

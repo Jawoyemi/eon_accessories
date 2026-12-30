@@ -1,7 +1,7 @@
 import os
 import logging
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import auth, products, cart, wishlist, orders, admin, reviews, users, internal, webhooks, payments
 from app.database import engine, SessionLocal
@@ -40,12 +40,14 @@ async def startup_event():
 
 from app.core.config import settings
 
-origins = [
-    settings.FRONTEND_URL,
-    "https://eon-accessories.vercel.app", # Example production URL
-    "http://localhost:5173",             # Vite default for local dev
-    "http://127.0.0.1:5173",
-]
+origins = [settings.FRONTEND_URL.rstrip("/")]
+origins.extend(
+    origin.strip().rstrip("/")
+    for origin in settings.CORS_ALLOWED_ORIGINS.split(",")
+    if origin.strip()
+)
+if settings.APP_ENV.lower() != "production":
+    origins.extend(["http://localhost:5173", "http://127.0.0.1:5173"])
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -58,6 +60,13 @@ app.add_middleware(
 # Mount static files from backend/static
 static_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static')
 app.mount("/static", StaticFiles(directory=static_path), name="static")
+
+frontend_dist = os.getenv("FRONTEND_DIST", "/app/frontend_dist")
+frontend_index = os.path.join(frontend_dist, "index.html")
+if os.path.isfile(frontend_index):
+    assets_path = os.path.join(frontend_dist, "assets")
+    if os.path.isdir(assets_path):
+        app.mount("/assets", StaticFiles(directory=assets_path), name="frontend_assets")
 
 # Include routers
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
@@ -73,6 +82,8 @@ app.include_router(webhooks.router, prefix="/api/webhooks", tags=["Webhooks"])
 app.include_router(payments.router, prefix="/api/payments", tags=["Payments"])
 @app.get("/")
 def root():
+    if os.path.isfile(frontend_index):
+        return FileResponse(frontend_index)
     return {"message": "Eon Accessories API"}
 
 @app.get("/health")
@@ -89,3 +100,19 @@ def health_check():
     finally:
         if db is not None:
             db.close()
+
+
+if os.path.isfile(frontend_index):
+    from pathlib import Path
+
+    frontend_root = Path(frontend_dist).resolve()
+
+    @app.get("/{frontend_path:path}", include_in_schema=False)
+    def serve_frontend_route(frontend_path: str):
+        if frontend_path == "api" or frontend_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+
+        requested_file = (frontend_root / frontend_path).resolve()
+        if frontend_root in requested_file.parents and requested_file.is_file():
+            return FileResponse(requested_file)
+        return FileResponse(frontend_root / "index.html")

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import axios from "axios";
 import { Upload } from "lucide-react";
+import { API_BASE } from "../../services/api";
 
-const API_BASE = "/api/admin";
+const ADMIN_API_BASE = `${API_BASE}/admin`;
 function getAuthHeader() {
   const token = localStorage.getItem("access_token");
   return { Authorization: `Bearer ${token}` };
@@ -134,7 +135,7 @@ const AddProductForm = ({ onProductAdded }) => {
 
     try {
       // Create product first
-      const productResponse = await axios.post(`${API_BASE}/products`, formData, {
+      const productResponse = await axios.post(`${ADMIN_API_BASE}/products`, formData, {
         headers: getAuthHeader()
       });
 
@@ -158,7 +159,7 @@ const AddProductForm = ({ onProductAdded }) => {
           variantFormData.append('prices', data.price || 0);
         });
 
-        await axios.post(`${API_BASE}/products/${productId}/variants`, variantFormData, {
+        await axios.post(`${ADMIN_API_BASE}/products/${productId}/variants`, variantFormData, {
           headers: getAuthHeader()
         });
       }

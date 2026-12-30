@@ -5,6 +5,7 @@ import { addToCart } from "../../redux/slices/cartSlice";
 import { addToWishlist } from "../../redux/slices/wishlistSlice";
 import { useCartAnimation } from "../../context/CartAnimationContext";
 import StarRating from "../ui/StarRating";
+import { backendAssetUrl } from "../../services/api";
 
 const ProductCard = ({ product }) => {
   const dispatch = useDispatch();
@@ -79,7 +80,7 @@ const ProductCard = ({ product }) => {
         {/* Image Container */}
         <div className="relative aspect-[3/4] overflow-hidden bg-gray-100 dark:bg-gray-700">
           <img
-            src={product.image_url}
+            src={backendAssetUrl(product.image_url)}
             alt={product.image_alt || product.name}
             className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
             onError={e => { e.target.src = "/placeholder.jpg"; }}

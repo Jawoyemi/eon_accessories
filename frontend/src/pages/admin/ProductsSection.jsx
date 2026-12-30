@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Trash2, Edit2 } from "lucide-react";
 import axios from "axios";
+import { API_BASE, backendAssetUrl } from "../../services/api";
 
 
-const API_BASE = "/api/admin";
+const ADMIN_API_BASE = `${API_BASE}/admin`;
 function getAuthHeader() {
   const token = localStorage.getItem("access_token");
   return { Authorization: `Bearer ${token}` };
@@ -22,7 +23,7 @@ const ProductsSection = ({ limit, simpleView }) => {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`${API_BASE}/products`, { headers: getAuthHeader() });
+      const res = await axios.get(`${ADMIN_API_BASE}/products`, { headers: getAuthHeader() });
       setProducts(res.data);
       setError("");
     } catch {
@@ -39,7 +40,7 @@ const ProductsSection = ({ limit, simpleView }) => {
     if (!confirmDelete) return;
     setDeleteLoading(true);
     try {
-      await axios.delete(`${API_BASE}/products/${confirmDelete.id}`, {
+      await axios.delete(`${ADMIN_API_BASE}/products/${confirmDelete.id}`, {
         headers: getAuthHeader(),
       });
       // Re-fetch for backend sync (works for both hard and soft deletes)
@@ -70,7 +71,7 @@ const ProductsSection = ({ limit, simpleView }) => {
               <tr key={product.id}>
                 <td>
                   {product.image_url && (
-                    <img src={product.image_url} alt={product.name} className="h-10 w-10 object-cover rounded" />
+                    <img src={backendAssetUrl(product.image_url)} alt={product.name} className="h-10 w-10 object-cover rounded" />
                   )}
                 </td>
                 <td className="font-medium">{product.name}</td>
@@ -139,7 +140,7 @@ const ProductsSection = ({ limit, simpleView }) => {
                 <div className="relative aspect-[4/3] bg-gray-100 dark:bg-gray-700 overflow-hidden">
                   {product.image_url ? (
                     <img
-                      src={product.image_url}
+                      src={backendAssetUrl(product.image_url)}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />

@@ -3,6 +3,7 @@ package workers
 import (
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/go-resty/resty/v2"
@@ -34,6 +35,8 @@ func StartWorker() {
 		fastApiURL := os.Getenv("FASTAPI_URL")
 		if fastApiURL == "" {
 			fastApiURL = "http://localhost:8000"
+		} else if !strings.Contains(fastApiURL, "://") {
+			fastApiURL = "http://" + fastApiURL
 		}
 
 		for task := range TaskQueue {

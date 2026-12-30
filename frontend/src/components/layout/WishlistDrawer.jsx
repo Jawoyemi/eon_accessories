@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { removeFromWishlist } from '../../redux/slices/wishlistSlice'
 import { addToCart } from '../../redux/slices/cartSlice'
 import toast from 'react-hot-toast'
+import { backendAssetUrl } from '../../services/api'
 
 const WishlistDrawer = ({ isOpen, onClose }) => {
     const dispatch = useDispatch()
@@ -69,7 +70,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
                                     <div key={item.id} className="flex gap-4 group">
                                         <div className="w-24 h-24 bg-gray-50 dark:bg-gray-800 rounded-2xl overflow-hidden flex-shrink-0 border border-gray-100 dark:border-gray-700">
                                             <img
-                                                src={item.product.image_url}
+                                                src={backendAssetUrl(item.product.image_url)}
                                                 alt={item.product.name}
                                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                                             />

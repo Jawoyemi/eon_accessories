@@ -5,6 +5,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { loginUser } from '../redux/slices/authSlice'
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { backendAssetUrl } from '../services/api'
 
 const Login = () => {
   const dispatch = useDispatch()
@@ -202,7 +203,7 @@ const Login = () => {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="hidden md:block md:w-1/2 bg-cover bg-center relative"
-        style={{ backgroundImage: `url("${import.meta.env.VITE_BACKEND_URL}/static/login-bg.png")` }}
+        style={{ backgroundImage: `url("${backendAssetUrl('/static/login-bg.png')}")` }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-16 text-white">
           <motion.div

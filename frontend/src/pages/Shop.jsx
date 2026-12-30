@@ -9,6 +9,7 @@ import ProductCard from '../components/shop/ProductCard'
 import ShopFilters from '../components/shop/ShopFilters'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { ProductCardSkeleton } from '../components/ui/Skeleton'
+import { backendAssetUrl } from '../services/api'
 
 const Shop = () => {
   const dispatch = useDispatch()
@@ -104,7 +105,7 @@ const Shop = () => {
       </Helmet>
       {/* Hero Section */}
       <div className="bg-wine-900 text-white py-16 md:py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/static/name.jpg')] bg-cover bg-center opacity-30"></div>
+        <div className="absolute inset-0 bg-cover bg-center opacity-30" style={{ backgroundImage: `url('${backendAssetUrl('/static/name.jpg')}')` }}></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <h1 className="text-4xl md:text-6xl font-playfair font-bold mb-4">Shop Collection</h1>
           <p className="text-lg md:text-xl text-wine-100 max-w-2xl mx-auto font-light">

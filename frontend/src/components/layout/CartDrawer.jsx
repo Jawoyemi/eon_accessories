@@ -3,6 +3,7 @@ import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 import { removeFromCart, updateCartItem } from '../../redux/slices/cartSlice'
+import { backendAssetUrl } from '../../services/api'
 
 const CartDrawer = ({ isOpen, onClose }) => {
     const dispatch = useDispatch()
@@ -61,7 +62,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                                     <div key={item.id} className="flex gap-4 group">
                                         <div className="w-24 h-24 bg-gray-50 dark:bg-gray-800 rounded-2xl overflow-hidden flex-shrink-0 border border-gray-100 dark:border-gray-700">
                                             <img
-                                                src={item.product.image_url}
+                                                src={backendAssetUrl(item.product.image_url)}
                                                 alt={item.product.name}
                                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                                             />

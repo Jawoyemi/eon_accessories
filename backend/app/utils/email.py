@@ -1,6 +1,9 @@
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 from app.core.config import settings
+import httpx
 from pathlib import Path
+from datetime import datetime
+import html
 import os
 
 conf = ConnectionConfig(
@@ -14,6 +17,23 @@ conf = ConnectionConfig(
     USE_CREDENTIALS=settings.USE_CREDENTIALS,
     VALIDATE_CERTS=settings.VALIDATE_CERTS
 )
+
+async def deliver_email(message: MessageSchema):
+    if settings.MAIL_TRANSPORT.lower() == "resend_api":
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {settings.MAIL_PASSWORD}"},
+                json={
+                    "from": str(settings.MAIL_FROM),
+                    "to": message.recipients,
+                    "subject": message.subject,
+                    "html": message.body,
+                },
+            )
+            response.raise_for_status()
+        return
+    await FastMail(conf).send_message(message)
 
 def log_email_action(action: str, email: str, status: str, detail: str = ""):
     log_msg = f"EMAIL_LOG: {action} to {email}: {status} {detail}"
@@ -89,10 +109,9 @@ async def send_reset_email(email: str, code: str):
         subtype=MessageType.html
     )
 
-    fm = FastMail(conf)
     try:
         log_email_action("SEND_RESET", email, "ATTEMPTING")
-        await fm.send_message(message)
+        await deliver_email(message)
         log_email_action("SEND_RESET", email, "SUCCESS")
     except Exception as e:
         log_email_action("SEND_RESET", email, "FAILED", str(e))
@@ -177,10 +196,9 @@ async def send_order_confirmation_email(email: str, first_name: str, order_ref: 
         subtype=MessageType.html
     )
 
-    fm = FastMail(conf)
     try:
         log_email_action("ORDER_CONFIRM", email, "ATTEMPTING", f"ref: {order_ref}")
-        await fm.send_message(message)
+        await deliver_email(message)
         log_email_action("ORDER_CONFIRM", email, "SUCCESS")
     except Exception as e:
         log_email_action("ORDER_CONFIRM", email, "FAILED", str(e))
@@ -280,10 +298,9 @@ async def send_payment_confirmation_email(email: str, first_name: str, order_ref
         subtype=MessageType.html
     )
 
-    fm = FastMail(conf)
     try:
         log_email_action("PAYMENT_CONFIRM", email, "ATTEMPTING", f"ref: {order_ref}")
-        await fm.send_message(message)
+        await deliver_email(message)
         log_email_action("PAYMENT_CONFIRM", email, "SUCCESS")
     except Exception as e:
         log_email_action("PAYMENT_CONFIRM", email, "FAILED", str(e))
@@ -334,10 +351,9 @@ async def send_order_shipped_email(email: str, first_name: str, order_ref: str, 
         body=body,
         subtype=MessageType.html
     )
-    fm = FastMail(conf)
     try:
         log_email_action("ORDER_SHIPPED", email, "ATTEMPTING", f"ref: {order_ref}")
-        await fm.send_message(message)
+        await deliver_email(message)
         log_email_action("ORDER_SHIPPED", email, "SUCCESS")
     except Exception as e:
         log_email_action("ORDER_SHIPPED", email, "FAILED", str(e))
@@ -394,11 +410,70 @@ async def send_order_delivered_email(email: str, first_name: str, order_ref: str
         body=body,
         subtype=MessageType.html
     )
-    fm = FastMail(conf)
     try:
         log_email_action("ORDER_DELIVERED", email, "ATTEMPTING", f"ref: {order_ref}")
-        await fm.send_message(message)
+        await deliver_email(message)
         log_email_action("ORDER_DELIVERED", email, "SUCCESS")
     except Exception as e:
         log_email_action("ORDER_DELIVERED", email, "FAILED", str(e))
+        print(f"Error sending email: {e}")
+
+async def send_welcome_email(email: str, first_name: str):
+    safe_name = html.escape(first_name or "there")
+    body = f"""
+    <html>
+        <body style="font-family: 'Inter', sans-serif; background-color: #fcfcfc; margin: 0; padding: 0;">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #fcfcfc; padding: 40px 10px;">
+                <tr>
+                    <td align="center">
+                        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #ffffff; border-radius: 20px; border: 1px solid #f0f0f0; box-shadow: 0 10px 40px rgba(0,0,0,0.06); overflow: hidden;">
+                            <tr>
+                                <td align="center" style="background-color: #c2854d; padding: 45px 20px;">
+                                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; letter-spacing: 5px; text-transform: uppercase;">Eon Accessories</h1>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 50px 40px; text-align: center;">
+                                    {get_status_badge("Welcome")}
+                                    <h2 style="margin: 0 0 15px 0; color: #1a1a1a; font-size: 28px; font-weight: 800;">Welcome to Eon, {safe_name}!</h2>
+                                    <p style="color: #666; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Thank you for creating an account with us. We're thrilled to have you here.</p>
+                                    <p style="color: #777; font-size: 15px; line-height: 1.6; margin-bottom: 35px;">Explore our curated collection of luxury hair accessories crafted to elevate your everyday routine.</p>
+
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 40px;">
+                                        <tr>
+                                            <td align="center">
+                                                <a href="{settings.FRONTEND_URL}/shop" style="display: inline-block; background-color: #c2854d; color: #ffffff; padding: 18px 35px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Start Shopping</a>
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <div style="border-top: 1px solid #eee; padding-top: 30px;">
+                                        <p style="margin: 0; color: #999; font-size: 13px;">Follow us on Instagram <strong>@eon__accessories</strong> for new drops and care tips!</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="center" style="background-color: #fafafa; padding: 30px; border-top: 1px solid #f0f0f0;">
+                                    <p style="margin: 0; color: #bbb; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">&copy; {datetime.now().year} Eon Accessories. All rights reserved.</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </body>
+    </html>
+    """
+    message = MessageSchema(
+        subject="Welcome to Eon Accessories!",
+        recipients=[email],
+        body=body,
+        subtype=MessageType.html
+    )
+    try:
+        log_email_action("WELCOME", email, "ATTEMPTING")
+        await deliver_email(message)
+        log_email_action("WELCOME", email, "SUCCESS")
+    except Exception as e:
+        log_email_action("WELCOME", email, "FAILED", str(e))
         print(f"Error sending email: {e}")

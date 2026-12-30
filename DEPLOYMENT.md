@@ -1,0 +1,100 @@
+# Vercel frontend and free Render staging
+
+The repository contains the React frontend, FastAPI backend, and Go payment
+service. Deploy the frontend as a Vercel project and use the root `render.yaml`
+to create the two backend services and their data stores on Render. The free
+setup is for development and staging; it is not reliable for a live store.
+
+## Render setup
+
+1. Create a Render Blueprint from this GitHub repository and select the root
+   `render.yaml`.
+2. When prompted for unsynchronized variables, enter:
+   - `PAYSTACK_SECRET_KEY`: the Paystack **test** secret key.
+   - `FRONTEND_URL`: the exact Vercel HTTPS origin, without a trailing slash.
+   - `MAIL_PASSWORD`: the Resend API key (`re_...`).
+   - `MAIL_FROM`: a sender address on your verified Resend domain.
+3. Wait for `eon-api` and `eon-payment` to finish deploying. Copy the public
+   URL shown for `eon-api`; Vercel needs it as `VITE_BACKEND_URL`.
+
+The payment service is a separate Docker web service in this same repository.
+It does not need to be moved into the backend folder. Render exposes it publicly
+because free services cannot receive private network traffic; requests from the
+API are protected by the generated `PAYMENT_API_KEY`.
+
+## Vercel setup
+
+Create a Vercel project from the same GitHub repository and set its root
+directory to `frontend`. Add these environment variables for the environments
+you use:
+
+- `VITE_BACKEND_URL`: the public `eon-api` Render origin, with no trailing
+  slash.
+- `VITE_PAYSTACK_PUBLIC_KEY`: the matching Paystack **test** public key.
+
+Redeploy Vercel after changing either variable. If you later add your GoDaddy
+domain to Vercel, set Render's `FRONTEND_URL` to that exact HTTPS origin.
+
+## Free-tier limits to understand
+
+- Render free web services sleep after 15 minutes without traffic and can take
+  about a minute to wake. Requests during wake-up can time out.
+- Their local files are ephemeral. Product images uploaded to the API are lost
+  after restarts, redeploys, and sleep. Use externally durable image storage or
+  a paid persistent disk before accepting real catalog uploads.
+- Free Render Postgres is limited to 1 GB, has no backups, and expires 30 days
+  after creation. Upgrade or migrate it before that deadline to preserve data.
+- Free Render Key Value is in-memory only; Redis contents can disappear on
+  restart. It is suitable only for disposable cache/session data.
+- Render blocks outbound SMTP ports 25, 465, and 587 on free services. The
+  Blueprint sets `MAIL_TRANSPORT=resend_api`, which sends email over HTTPS using
+  the Resend API key in `MAIL_PASSWORD`.
+- The two free web services share the workspace's monthly free instance hours.
+
+These limits mean this setup is for staging only. Do not use it for live orders
+or customer data that you cannot afford to lose. Before launch, move the API
+and payment service to always-on paid compute, move Postgres to a paid plan with
+backups, and give uploads durable storage. Redis can remain free only if losing
+its contents is harmless to your application.
+
+## Paystack webhook
+
+In Paystack's dashboard, set the webhook URL to:
+
+```text
+https://<your-render-api-host>/api/webhooks/paystack
+```
+
+Paystack sends webhooks to FastAPI, which verifies the signature and updates
+the matching payment transaction and order.
+
+## First admin account
+
+After registering your own account, run this from the API service shell:
+
+```sh
+python set_admin.py you@example.com
+```
+
+Free Render web services do not provide a shell. For a free staging deploy,
+temporarily allowlist your trusted client IP on the Render database and run the
+script from a local environment configured with that database URL; remove the
+IP allowlist entry afterward. Otherwise, upgrade the API service before
+promoting the account. Sign out and back in after promotion to receive a fresh
+admin token.
+
+## Switch from test to live Paystack
+
+When Paystack live keys are available, set `PAYSTACK_SECRET_KEY` on Render to
+the matching live secret and `VITE_PAYSTACK_PUBLIC_KEY` on Vercel to the live
+public key. Redeploy both services. The Go payment service receives the secret
+through a Render service environment reference.
+
+## Database migration safety
+
+An empty database is created from the current SQLAlchemy models and stamped at
+Alembic head by `bootstrap_db.py`. A database with application tables but no
+Alembic version record stops instead of being stamped automatically. Back up
+any existing database, identify the revision that matches its schema, then run
+`alembic stamp <revision>` and `alembic upgrade head` from the API service
+shell. Bootstrap cannot restore deleted data.

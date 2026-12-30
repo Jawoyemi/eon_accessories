@@ -4,6 +4,7 @@ import { ordersAPI } from '../services/api'
 import { motion } from 'framer-motion'
 import { Download, Printer, CheckCircle2, Package, MapPin, User, ArrowLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { backendAssetUrl } from '../services/api'
 
 const Invoice = () => {
   const { orderId } = useParams()
@@ -201,7 +202,7 @@ const Invoice = () => {
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 bg-gray-50 dark:bg-gray-800 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
                             {item.product.image_url ? (
-                              <img src={item.product.image_url} alt="" className="w-full h-full object-cover" />
+                              <img src={backendAssetUrl(item.product.image_url)} alt="" className="w-full h-full object-cover" />
                             ) : (
                               <Package className="w-5 h-5 text-gray-300" />
                             )}

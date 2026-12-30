@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { Upload, ArrowLeft } from "lucide-react";
+import { API_BASE, backendAssetUrl } from "../../services/api";
 
-const API_BASE = "/api/admin";
+const ADMIN_API_BASE = `${API_BASE}/admin`;
 function getAuthHeader() {
   const token = localStorage.getItem("access_token");
   return { Authorization: `Bearer ${token}` };
@@ -28,7 +29,7 @@ const EditProductForm = ({ product, onSaved, onCancel }) => {
     has_wrap: product.has_wrap || false,
     is_active: product.is_active !== undefined ? product.is_active : true,
   });
-  const [preview, setPreview] = useState(product.image_url || null);
+  const [preview, setPreview] = useState(backendAssetUrl(product.image_url) || null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
@@ -39,7 +40,7 @@ const EditProductForm = ({ product, onSaved, onCancel }) => {
   useEffect(() => {
     const loadVariants = async () => {
       try {
-        const response = await axios.get(`${API_BASE}/products/${product.id}/variants`, {
+        const response = await axios.get(`${ADMIN_API_BASE}/products/${product.id}/variants`, {
           headers: getAuthHeader()
         });
 
@@ -167,7 +168,7 @@ const EditProductForm = ({ product, onSaved, onCancel }) => {
     });
     try {
       // Update product
-      await axios.put(`${API_BASE}/products/${product.id}`, formData, {
+      await axios.put(`${ADMIN_API_BASE}/products/${product.id}`, formData, {
         headers: getAuthHeader(),
       });
 
@@ -189,7 +190,7 @@ const EditProductForm = ({ product, onSaved, onCancel }) => {
           variantFormData.append('prices', data.price || 0);
         });
 
-        await axios.post(`${API_BASE}/products/${product.id}/variants`, variantFormData, {
+        await axios.post(`${ADMIN_API_BASE}/products/${product.id}/variants`, variantFormData, {
           headers: getAuthHeader()
         });
       }

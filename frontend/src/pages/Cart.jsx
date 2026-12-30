@@ -3,6 +3,7 @@ import { updateCartItem, removeFromCart, fetchCart } from '../redux/slices/cartS
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, ChevronRight } from 'lucide-react'
+import { backendAssetUrl } from '../services/api'
 
 const Cart = () => {
   const dispatch = useDispatch()
@@ -72,7 +73,7 @@ const Cart = () => {
                     {/* Product Image */}
                     <div className="w-full sm:w-32 h-32 flex-shrink-0 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden">
                       <img
-                        src={item.product.image_url}
+                        src={backendAssetUrl(item.product.image_url)}
                         alt={item.product.name}
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                       />

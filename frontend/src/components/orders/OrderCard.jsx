@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../redux/slices/cartSlice';
 import { setCartOpen } from '../../redux/slices/uiSlice';
 import toast from 'react-hot-toast';
+import { backendAssetUrl } from '../../services/api';
 
 const OrderCard = ({ order }) => {
     const dispatch = useDispatch();
@@ -58,7 +59,7 @@ const OrderCard = ({ order }) => {
                     <div className="flex -space-x-4 flex-shrink-0">
                         {order.order_items?.slice(0, 3).map((item, idx) => (
                             <div key={item.id} className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-white dark:border-gray-800 shadow-sm" style={{ zIndex: 10 - idx }}>
-                                <img src={item.product?.image_url} alt="" className="w-full h-full object-cover" />
+                                <img src={backendAssetUrl(item.product?.image_url)} alt="" className="w-full h-full object-cover" />
                             </div>
                         ))}
                         {order.order_items?.length > 3 && (
@@ -153,7 +154,7 @@ const OrderCard = ({ order }) => {
                                     <div key={item.id} className="flex items-center justify-between p-3 hover:bg-white dark:hover:bg-gray-800 rounded-xl transition-all group/item">
                                         <div className="flex items-center gap-4">
                                             <div className="w-16 h-16 rounded-xl overflow-hidden shadow-sm">
-                                                <img src={item.product?.image_url} alt={item.product?.name} className="w-full h-full object-cover" />
+                                                <img src={backendAssetUrl(item.product?.image_url)} alt={item.product?.name} className="w-full h-full object-cover" />
                                             </div>
                                             <div>
                                                 <h5 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-tight">{item.product?.name}</h5>

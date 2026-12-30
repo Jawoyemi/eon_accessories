@@ -1,8 +1,16 @@
 import axios from 'axios'
 
+export const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/+$/, '')
+export const API_BASE = `${BACKEND_URL}/api`
+
+export const backendAssetUrl = (path) => {
+  if (!path || /^https?:\/\//i.test(path)) return path
+  return `${BACKEND_URL}${path.startsWith('/') ? path : `/${path}`}`
+}
+
 // Create axios instance
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
   timeout: 30000, // 30 seconds timeout for robustness
   headers: {
     'Content-Type': 'application/json',

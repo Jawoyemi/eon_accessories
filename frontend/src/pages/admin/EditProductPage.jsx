@@ -5,6 +5,7 @@ import axios from "axios";
 import AdminLayout from "../../components/admin/AdminLayout";
 import EditProductForm from "./EditProductForm";
 import { ArrowLeft } from "lucide-react";
+import { API_BASE } from "../../services/api";
 
 function getAuthHeader() {
   const token = localStorage.getItem("access_token");
@@ -29,7 +30,7 @@ export default function EditProductPage() {
     if (!user) return;
 
     axios
-      .get(`/api/admin/products/${id}`, { headers: getAuthHeader() })
+      .get(`${API_BASE}/admin/products/${id}`, { headers: getAuthHeader() })
       .then(res => { setProduct(res.data); setLoading(false); })
       .catch(() => { setLoading(false); alert("Failed to fetch product"); });
   }, [id, user, navigate]);

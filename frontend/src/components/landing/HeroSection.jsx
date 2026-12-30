@@ -1,10 +1,9 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { backendAssetUrl } from '../../services/api';
 
 const HeroSection = () => {
-    // Assuming backend is on localhost:8000 or proxied via /static
-    const BACKEND_URL = 'http://localhost:8000';
     const sectionRef = useRef(null);
     const { scrollYProgress } = useScroll({
         target: sectionRef,
@@ -85,7 +84,7 @@ const HeroSection = () => {
                     className="absolute inset-0"
                 >
                     <img
-                        src={`${BACKEND_URL}/static/edit.jpg`}
+                        src={backendAssetUrl('/static/edit.jpg')}
                         alt="High Fashion Silk"
                         className="w-full h-full object-cover"
                     />

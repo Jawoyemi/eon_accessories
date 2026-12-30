@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"net/http"
 	"os"
 
 	"eon-payment-service/config"
@@ -17,8 +18,13 @@ func main() {
 	// Set Gin to Release Mode for cleaner logs
 	gin.SetMode(gin.ReleaseMode)
 
-	// 1. Load config
+	// Load local .env values before checking required service configuration.
 	config.LoadEnv()
+	if os.Getenv("PAYMENT_API_KEY") == "" {
+		log.Fatal("PAYMENT_API_KEY must be configured")
+	}
+
+	// 1. Load config
 	config.ConnectDB()
 
 	// 2. Initialize Services
@@ -37,6 +43,9 @@ func main() {
 
 	// Logging middleware for errors as requested
 	r.Use(gin.Recovery())
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "healthy"})
+	})
 
 	api := r.Group("/api/payments")
 	{

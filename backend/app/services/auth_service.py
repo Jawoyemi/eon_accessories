@@ -7,11 +7,11 @@ from app.models.password_reset import PasswordReset
 from app.schemas.user import UserCreate, UserLogin, UserUpdate
 from app.schemas.password_reset import ForgotPasswordRequest, VerifyCodeRequest, ResetPasswordRequest
 from app.utils.auth import verify_password, get_password_hash, create_access_token
-from app.utils.email import send_reset_email
+from app.utils.email import send_reset_email, send_welcome_email
 from app.core.config import settings
 
 class AuthService:
-    def create_user(self, db: Session, user: UserCreate):
+    def create_user(self, db: Session, user: UserCreate, background_tasks: BackgroundTasks):
         # Check if user exists
         db_user = db.query(User).filter(User.email == user.email).first()
         if db_user:
@@ -23,10 +23,6 @@ class AuthService:
         # Create new user
         hashed_password = get_password_hash(user.password)
         
-        # Check if this is the first user to make them admin
-        user_count = db.query(User).count()
-        is_admin = True if user_count == 0 else False
-        
         db_user = User(
             email=user.email,
             first_name=user.first_name,
@@ -37,13 +33,15 @@ class AuthService:
             city=user.city,
             state=user.state,
             country=user.country,
-            is_admin=is_admin
+            is_admin=False
         )
         
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
-        
+
+        background_tasks.add_task(send_welcome_email, db_user.email, db_user.first_name)
+
         return db_user
 
     def authenticate_user(self, db: Session, form_data: UserLogin):

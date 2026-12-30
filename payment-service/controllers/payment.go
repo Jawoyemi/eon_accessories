@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"eon-payment-service/config"
@@ -31,7 +32,8 @@ func NewPaymentController(ps *services.PaystackService) *PaymentController {
 func requirePaymentKey(c *gin.Context) bool {
 	apiKey := os.Getenv("PAYMENT_API_KEY")
 	if apiKey == "" {
-		return true
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Payment API key is not configured"})
+		return false
 	}
 
 	provided := c.GetHeader("x-payment-key")
@@ -316,6 +318,8 @@ func notifyFastAPIPaymentSuccess(orderID uint, reference string, amount float64)
 	fastApiURL := os.Getenv("FASTAPI_URL")
 	if fastApiURL == "" {
 		fastApiURL = "http://localhost:8000"
+	} else if !strings.Contains(fastApiURL, "://") {
+		fastApiURL = "http://" + fastApiURL
 	}
 
 	internalKey := os.Getenv("INTERNAL_API_KEY")

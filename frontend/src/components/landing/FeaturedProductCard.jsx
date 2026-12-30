@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import StarRating from '../ui/StarRating';
+import { backendAssetUrl } from '../../services/api';
 
 const FeaturedProductCard = ({ product }) => {
   return (
@@ -15,7 +16,7 @@ const FeaturedProductCard = ({ product }) => {
         {/* Minimalist Image Container */}
         <div className="relative aspect-[3/4] overflow-hidden bg-transparent mb-6">
           <motion.img
-            src={product.image_url}
+            src={backendAssetUrl(product.image_url)}
             alt={product.name}
             className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
           />

@@ -1,4 +1,5 @@
 import { X, Mail, Phone, MessageCircle, RotateCcw, Eye, User as UserIcon, Package } from 'lucide-react';
+import { backendAssetUrl } from '../../services/api';
 
 const OrderDetailsPanel = ({ order, onClose, onAction }) => {
     if (!order) return null;
@@ -46,7 +47,7 @@ const OrderDetailsPanel = ({ order, onClose, onAction }) => {
                                     <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden shrink-0">
                                         {item.product?.image_url ? (
                                             <img
-                                                src={item.product.image_url}
+                                                src={backendAssetUrl(item.product.image_url)}
                                                 alt={item.product.name}
                                                 className="w-full h-full object-cover"
                                             />

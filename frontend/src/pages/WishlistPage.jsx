@@ -4,6 +4,7 @@ import { Heart, ShoppingCart, Trash2 } from 'lucide-react';
 import AccountLayout from '../components/layout/AccountLayout';
 import { removeFromWishlist } from '../redux/slices/wishlistSlice';
 import { addToCart } from '../redux/slices/cartSlice';
+import { backendAssetUrl } from '../services/api';
 
 const WishlistPage = () => {
     const dispatch = useDispatch();
@@ -44,7 +45,7 @@ const WishlistPage = () => {
                                     {/* Assuming item.product has image */}
                                     {item.product.image_url ? (
                                         <img
-                                            src={item.product.image_url}
+                                            src={backendAssetUrl(item.product.image_url)}
                                             alt={item.product.name}
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         />

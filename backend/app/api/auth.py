@@ -11,8 +11,8 @@ from app.services.auth_service import auth_service
 router = APIRouter()
 
 @router.post("/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(RateLimiter(times=5, seconds=60))])
-def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    return auth_service.create_user(db, user)
+def create_user(user: UserCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    return auth_service.create_user(db, user, background_tasks)
 
 @router.post("/login", response_model=Token, dependencies=[Depends(RateLimiter(times=5, seconds=60))])
 def login_for_access_token(form_data: UserLogin, db: Session = Depends(get_db)):

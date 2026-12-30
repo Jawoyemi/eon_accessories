@@ -8,6 +8,7 @@ import math
 from app.database import get_db
 from app.core.config import settings
 from app.models.order import Order
+from app.models.transaction import Transaction
 from app.services.order_service import order_service
 
 logger = logging.getLogger(__name__)
@@ -65,12 +66,20 @@ async def paystack_webhook(
             logger.error(f"Paystack webhook: Order {order_id} not found")
             return {"status": "error", "message": "Order not found"}
 
+        transaction = db.query(Transaction).filter(
+            Transaction.reference == reference,
+            Transaction.order_id == order.id,
+        ).first()
+        if not transaction:
+            logger.error(f"Paystack webhook: Transaction {reference} not found for order {order_id}")
+            raise HTTPException(status_code=404, detail="Transaction not found")
+
         if amount_kobo is None:
             logger.error(f"Paystack webhook: amount missing for ref {reference}")
             return {"status": "error", "message": "amount missing"}
 
         amount_paid = float(amount_kobo) / 100
-        if math.fabs(amount_paid - order.total) > 0.01:
+        if math.fabs(amount_paid - order.total) > 0.01 or math.fabs(amount_paid - transaction.amount) > 0.01:
             logger.error(f"Paystack webhook: amount mismatch for order {order_id}. Expected {order.total}, got {amount_paid}")
             return {"status": "error", "message": "amount mismatch"}
 
@@ -84,6 +93,10 @@ async def paystack_webhook(
                 bank_name="Paystack Webhook",
                 background_tasks=background_tasks
             )
+            transaction.status = "SUCCESS"
+            transaction.verified = True
+            transaction.raw_gateway_response = body.decode("utf-8", errors="replace")
+            db.commit()
             logger.info(f"Payment success processed for order {order_id} via webhook")
         except Exception as e:
             logger.error(f"Error processing payment for order {order_id}: {str(e)}")
