@@ -5,20 +5,31 @@ import Marquee from '../components/landing/Marquee';
 import FeaturedSection from '../components/landing/FeaturedSection';
 import CategoryGrid from '../components/shop/CategoryGrid';
 import ReviewCarousel from '../components/shop/ReviewCarousel';
-import api from '../services/api';
+import api, { BACKEND_URL } from '../services/api';
 
 const Landing = () => {
     const [featuredProducts, setFeaturedProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        if (!BACKEND_URL) {
+            setLoading(false);
+            return;
+        }
+
         const fetchFeaturedProducts = async () => {
             try {
                 const response = await api.get('/products/', { 
                     params: { limit: 4, featured: true } 
                 });
                 console.log('Featured products response:', response.data);
-                setFeaturedProducts(response.data.products || response.data || []);
+                const data = response.data;
+                const products = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.products)
+                        ? data.products
+                        : [];
+                setFeaturedProducts(products);
             } catch (error) {
                 console.error('Error fetching featured products:', error);
             } finally {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
-import { API_BASE } from '../../services/api';
+import { API_BASE, BACKEND_URL } from '../../services/api';
 
 const ReviewCarousel = () => {
     const [reviews, setReviews] = useState([]);
@@ -10,9 +10,24 @@ const ReviewCarousel = () => {
     const [direction, setDirection] = useState(0);
 
     useEffect(() => {
+        if (!BACKEND_URL) return;
+
+        let cancelled = false;
         axios.get(`${API_BASE}/reviews/`)
-            .then(res => setReviews(res.data))
-            .catch(() => setReviews([]));
+            .then(res => {
+                const data = res.data;
+                const list = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.reviews)
+                        ? data.reviews
+                        : [];
+                if (!cancelled) setReviews(list);
+            })
+            .catch(() => {
+                if (!cancelled) setReviews([]);
+            });
+
+        return () => { cancelled = true; };
     }, []);
 
     const paginate = (newDirection) => {

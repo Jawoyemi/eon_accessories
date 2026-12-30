@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import FeaturedProductCard from './FeaturedProductCard';
 
 const FeaturedSection = ({ products }) => {
-    if (!products || products.length === 0) return null;
+    if (!Array.isArray(products) || products.length === 0) return null;
 
     return (
         <section className="py-24 bg-gray-50 dark:bg-[#0d0d0d] overflow-hidden border-y border-gray-100 dark:border-white/5 transition-colors duration-500">
