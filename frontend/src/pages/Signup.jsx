@@ -11,7 +11,7 @@ const Signup = () => {
   const dispatch = useDispatch()
   const { isAuthenticated, isLoading, error } = useSelector(state => state.auth)
   const navigate = useNavigate()
-  const { register, handleSubmit } = useForm()
+  const { register, handleSubmit, formState: { errors: formErrors } } = useForm()
   const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
@@ -122,7 +122,15 @@ const Signup = () => {
                   <Lock className="w-3.5 h-3.5" />
                 </div>
                 <input
-                  {...register('password', { required: true })}
+                    {...register('password', {
+                      required: 'Password is required',
+                      minLength: { value: 8, message: 'Password must be at least 8 characters.' },
+                      validate: {
+                        uppercase: value => /[A-Z]/.test(value) || 'Password must contain an uppercase letter.',
+                        lowercase: value => /[a-z]/.test(value) || 'Password must contain a lowercase letter.',
+                        number: value => /\d/.test(value) || 'Password must contain a number.',
+                      },
+                    })}
                   type={showPassword ? "text" : "password"}
                   className="w-full pl-10 pr-12 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-wine-500/10 focus:border-wine-500 transition-all duration-300 outline-none text-sm"
                   placeholder="Create a strong password"
@@ -135,6 +143,9 @@ const Signup = () => {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {formErrors.password && (
+                <p className="mt-1 text-xs text-red-500">{formErrors.password.message}</p>
+              )}
             </motion.div>
 
             <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-4">

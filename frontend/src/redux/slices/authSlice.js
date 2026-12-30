@@ -2,6 +2,21 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { authAPI } from '../../services/api'
 import toast from 'react-hot-toast'
 
+const getApiErrorMessage = (error, fallback) => {
+  const detail = error.response?.data?.detail
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail.map((issue) => {
+      const field = Array.isArray(issue.loc)
+        ? issue.loc.filter((part) => part !== 'body').join('.')
+        : ''
+      const message = issue.msg || 'Invalid value'
+      return field ? `${field}: ${message}` : message
+    }).join('; ')
+  }
+  return fallback
+}
+
 // Async thunks
 export const loginUser = createAsyncThunk(
   'auth/login',
@@ -11,8 +26,9 @@ export const loginUser = createAsyncThunk(
       localStorage.setItem('access_token', response.data.access_token)
       return response.data
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Login failed')
-      return rejectWithValue(error.response?.data?.detail || 'Login failed')
+      const message = getApiErrorMessage(error, 'Login failed')
+      toast.error(message)
+      return rejectWithValue(message)
     }
   }
 )
@@ -25,8 +41,9 @@ export const registerUser = createAsyncThunk(
       toast.success('Registration successful! Please login.')
       return response.data
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Registration failed')
-      return rejectWithValue(error.response?.data?.detail || 'Registration failed')
+      const message = getApiErrorMessage(error, 'Registration failed')
+      toast.error(message)
+      return rejectWithValue(message)
     }
   }
 )
