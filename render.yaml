@@ -25,6 +25,12 @@ services:
         sync: false
       - key: REDIS_URL
         sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: product-images
       - key: PAYMENT_SERVICE_URL
         fromService:
           name: eon-payment

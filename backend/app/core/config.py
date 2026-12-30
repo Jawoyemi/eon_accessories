@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     # Redis Settings
     REDIS_URL: str = "redis://localhost:6379"
 
+    # Durable product image storage. The secret key is used only by the API.
+    SUPABASE_URL: Optional[str] = None
+    SUPABASE_SERVICE_ROLE_KEY: Optional[str] = None
+    SUPABASE_STORAGE_BUCKET: str = "product-images"
+
     # Frontend Settings
     FRONTEND_URL: str = "http://localhost:5173"
     APP_ENV: str = "development"

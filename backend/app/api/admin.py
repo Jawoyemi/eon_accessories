@@ -19,10 +19,7 @@ from app.services.product_service import product_service
 from app.services.review_service import review_service
 from app.schemas.review import ReviewOut
 from app.schemas.user import AdminUserOut
-import os
-import shutil
-from app.utils.file_security import generate_unique_filename
-from app.core.config import settings
+from app.services.storage_service import upload_product_image
 
 router = APIRouter()
 
@@ -188,26 +185,7 @@ async def admin_create_product(
     current_user: User = Depends(admin_required),
     db: Session = Depends(get_db)
 ):
-    image_url = None
-    if image:
-        # Check file size
-        image.file.seek(0, os.SEEK_END)
-        file_size = image.file.tell()
-        image.file.seek(0)
-        
-        if file_size > settings.PRODUCT_IMAGE_MAX_SIZE:
-            raise HTTPException(
-                status_code=400, 
-                detail=f"Image too large. Maximum size is 2MB"
-            )
-
-        os.makedirs("static/products", exist_ok=True)
-        # Use secure filename to prevent path traversal
-        safe_filename = generate_unique_filename(image.filename)
-        file_path = f"static/products/{safe_filename}"
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(image.file, buffer)
-        image_url = "/" + file_path
+    image_url = await upload_product_image(image) if image else None
 
     product_data = {
         "name": name,
@@ -257,26 +235,7 @@ async def admin_update_product(
     current_user: User = Depends(admin_required),
     db: Session = Depends(get_db)
 ):
-    image_url = None
-    if image:
-        # Check file size
-        image.file.seek(0, os.SEEK_END)
-        file_size = image.file.tell()
-        image.file.seek(0)
-        
-        if file_size > settings.PRODUCT_IMAGE_MAX_SIZE:
-            raise HTTPException(
-                status_code=400, 
-                detail=f"Image too large. Maximum size is 2MB"
-            )
-
-        os.makedirs("static/products", exist_ok=True)
-        # Use secure filename to prevent path traversal
-        safe_filename = generate_unique_filename(image.filename)
-        file_path = f"static/products/{safe_filename}"
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(image.file, buffer)
-        image_url = "/" + file_path
+    image_url = await upload_product_image(image) if image else None
     
     update_data = {
         "name": name,

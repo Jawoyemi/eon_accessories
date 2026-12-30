@@ -18,10 +18,23 @@ reliable for a live store.
    - `MAIL_PASSWORD`: the Resend API key (`re_...`).
    - `MAIL_FROM`: a sender address on your verified Resend domain.
    - `REDIS_URL`: the Upstash **TCP** Redis URL beginning with `rediss://`.
+   - `SUPABASE_URL`: your Supabase project URL, such as
+     `https://<project-ref>.supabase.co`.
+   - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase secret/service-role API key.
+     Keep it only in Render; never put it in Vercel or the frontend.
    The payment service gets this same database URL through the `eon-api`
    service reference; enter it only once.
-3. Wait for `eon-api` and `eon-payment` to finish deploying. Copy the public
+3. In Supabase Storage, create a **public** bucket named `product-images`.
+   Public access is for reading product photos; uploads still go through the
+   admin-protected API using the server-only key.
+4. Wait for `eon-api` and `eon-payment` to finish deploying. Copy the public
    URL shown for `eon-api`; Vercel needs it as `VITE_BACKEND_URL`.
+
+For an already-created Blueprint, add `SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=product-images`
+manually in the `eon-api` service's Environment settings. Existing services
+are not prompted again for new `sync: false` variables. Save the changes and
+redeploy the API.
 
 The payment service is a separate Docker web service in this same repository.
 It does not need to be moved into the backend folder. Render exposes it publicly
@@ -46,8 +59,9 @@ domain to Vercel, set Render's `FRONTEND_URL` to that exact HTTPS origin.
 - Render free web services sleep after 15 minutes without traffic and can take
   about a minute to wake. Requests during wake-up can time out.
 - Their local files are ephemeral. Product images uploaded to the API are lost
-  after restarts, redeploys, and sleep. Use externally durable image storage or
-  a paid persistent disk before accepting real catalog uploads.
+  after restarts, redeploys, and sleep. Product uploads go to Supabase Storage;
+  create the public `product-images` bucket and set the Supabase storage
+  variables above before uploading catalog photos.
 - Supabase Free includes 500 MB of database storage and can pause projects
   after a week of low activity. Check current usage and keep an independent
   backup; the free plan does not include automatic backups.
