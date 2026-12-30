@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 2654)
-Total output lines: 227
-
 import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
@@ -120,7 +117,15 @@ const Login = () => {
                   <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-wine-500 transition-colors z-10">
                     <Lock className="w-4 h-4" />
                   </div>
-             …154 tokens truncated…)}
+                  <input
+                    {...register('password', { required: true })}
+                    type={showPassword ? "text" : "password"}
+                    className="w-full pl-11 pr-11 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-wine-500/10 focus:border-wine-500 transition-all duration-300 outline-none text-sm"
+                    placeholder="Enter your password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors z-10"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
