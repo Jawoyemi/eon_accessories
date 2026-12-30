@@ -22,9 +22,7 @@ services:
       - key: PORT
         value: "10000"
       - key: DATABASE_URL
-        fromDatabase:
-          name: eon-accessories-db
-          property: connectionString
+        sync: false
       - key: REDIS_URL
         sync: false
       - key: PAYMENT_SERVICE_URL
@@ -67,9 +65,10 @@ services:
       - key: PORT
         value: "10000"
       - key: DB_URL
-        fromDatabase:
-          name: eon-accessories-db
-          property: connectionString
+        fromService:
+          name: eon-api
+          type: web
+          envVarKey: DATABASE_URL
       - key: FASTAPI_URL
         fromService:
           name: eon-api

@@ -2,20 +2,24 @@
 
 The repository contains the React frontend, FastAPI backend, and Go payment
 service. Deploy the frontend as a Vercel project and use the root `render.yaml`
-to create the two backend services and Postgres on Render. Redis is hosted by
-Upstash and connected with its TLS Redis URL. The free setup is for development
-and staging; it is not reliable for a live store.
+to create the two backend services on Render. PostgreSQL is hosted by Supabase
+and Redis by Upstash. The free setup is for development and staging; it is not
+reliable for a live store.
 
 ## Render setup
 
 1. Create a Render Blueprint from this GitHub repository and select the root
    `render.yaml`.
 2. When prompted for unsynchronized variables, enter:
+   - `DATABASE_URL`: the Supabase **Session pooler** connection string (port
+     `5432`), with `?sslmode=require` appended if it is not already present.
    - `PAYSTACK_SECRET_KEY`: the Paystack **test** secret key.
    - `FRONTEND_URL`: the exact Vercel HTTPS origin, without a trailing slash.
    - `MAIL_PASSWORD`: the Resend API key (`re_...`).
    - `MAIL_FROM`: a sender address on your verified Resend domain.
    - `REDIS_URL`: the Upstash **TCP** Redis URL beginning with `rediss://`.
+   The payment service gets this same database URL through the `eon-api`
+   service reference; enter it only once.
 3. Wait for `eon-api` and `eon-payment` to finish deploying. Copy the public
    URL shown for `eon-api`; Vercel needs it as `VITE_BACKEND_URL`.
 
@@ -44,8 +48,9 @@ domain to Vercel, set Render's `FRONTEND_URL` to that exact HTTPS origin.
 - Their local files are ephemeral. Product images uploaded to the API are lost
   after restarts, redeploys, and sleep. Use externally durable image storage or
   a paid persistent disk before accepting real catalog uploads.
-- Free Render Postgres is limited to 1 GB, has no backups, and expires 30 days
-  after creation. Upgrade or migrate it before that deadline to preserve data.
+- Supabase Free includes 500 MB of database storage and can pause projects
+  after a week of low activity. Check current usage and keep an independent
+  backup; the free plan does not include automatic backups.
 - Upstash's free Redis plan includes 250 MB and 500,000 commands per month.
   Watch usage in the Upstash dashboard; use its TCP `rediss://` URL because
   this backend uses `redis-py`, not Upstash's REST API.
@@ -101,3 +106,11 @@ Alembic version record stops instead of being stamped automatically. Back up
 any existing database, identify the revision that matches its schema, then run
 `alembic stamp <revision>` and `alembic upgrade head` from the API service
 shell. Bootstrap cannot restore deleted data.
+
+When switching an existing Render database to Supabase, do not point the app at
+an empty Supabase project if the Render database contains accounts, orders, or
+catalog data. Export and restore the data first, verify it in Supabase, then
+change `DATABASE_URL` in Render. Keep the old Render database until the
+Supabase-backed services have been checked. For a brand-new Supabase database,
+the API's `bootstrap_db.py` creates the schema and stamps Alembic at startup;
+the payment service uses the same database URL.
