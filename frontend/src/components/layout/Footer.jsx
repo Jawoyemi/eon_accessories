@@ -116,7 +116,7 @@ const Footer = () => {
         {/* Bottom Section */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-6 text-center">
           <p className="text-wine-300 text-[10px] md:text-sm tracking-wide">
-            © 2025 Eon Accessories. All rights reserved.
+            © 2027 Eon Accessories. All rights reserved.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link to="/terms-of-service" className="text-wine-300 hover:text-white text-[10px] md:text-xs transition-colors uppercase tracking-widest">
