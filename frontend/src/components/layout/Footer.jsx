@@ -93,8 +93,8 @@ const Footer = () => {
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 text-wine-300" />
-                <a href="mailto:support@eonaccessories.com" className="text-wine-100 hover:text-white transition-colors truncate">
-                  support@eon.com
+                <a href="mailto:support@eonaccessories.shop" className="text-wine-100 hover:text-white transition-colors truncate">
+                  support@eonaccessories.shop
                 </a>
               </li>
               <li className="flex items-center space-x-2">
